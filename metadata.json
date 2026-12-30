@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Multi-Business ERP",
+  "description": "Enterprise multi-tenant management platform for Libraries, Gyms, and membership businesses with isolated ledgers, fee collection, WhatsApp reminders, and financial analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

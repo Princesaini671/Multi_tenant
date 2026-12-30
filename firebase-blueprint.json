@@ -1,0 +1,387 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated platform user profile and active business preference.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "employee"] },
+        "activeBusinessId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserBusinessMembership": {
+      "title": "UserBusinessMembership",
+      "description": "Index of businesses a non-super-admin user has been granted access to.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 64 },
+        "role": { "type": "string", "enum": ["admin", "employee"] },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "businessName", "category", "role", "grantedAt"]
+    },
+    "Business": {
+      "title": "Business",
+      "description": "Registered tenant business entity (Library, Gym, or extensible category).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "maxLength": 200 },
+        "address": { "type": "string", "maxLength": 400 },
+        "city": { "type": "string", "maxLength": 100 },
+        "taxId": { "type": "string", "maxLength": 64 },
+        "currency": { "type": "string", "maxLength": 10 },
+        "logoDataUrl": { "type": "string", "maxLength": 120000 },
+        "memberIdPrefix": { "type": "string", "maxLength": 16 },
+        "receiptPrefix": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "status", "ownerUid", "ownerEmail", "currency", "createdAt", "updatedAt"]
+    },
+    "BusinessAccess": {
+      "title": "BusinessAccess",
+      "description": "Per-business RBAC access grant for a staff user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["admin", "employee"] },
+        "permissions": { "type": "array" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "permissions", "active", "updatedAt"]
+    },
+    "BusinessSettings": {
+      "title": "BusinessSettings",
+      "description": "Operational, receipt, WhatsApp, and payment gateway configuration per business.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "receiptHeader": { "type": "string", "maxLength": 200 },
+        "receiptFooter": { "type": "string", "maxLength": 400 },
+        "receiptShowLogo": { "type": "boolean" },
+        "receiptShowAddress": { "type": "boolean" },
+        "autoExpireGraceDays": { "type": "number" },
+        "reminderDaysBeforeExpiry": { "type": "number" },
+        "reminderDaysBeforeDue": { "type": "number" },
+        "overdueReminderIntervalDays": { "type": "number" },
+        "autoSendPaymentReceiptWhatsApp": { "type": "boolean" },
+        "whatsappRequireConsent": { "type": "boolean" },
+        "whatsappCountryCode": { "type": "string", "maxLength": 8 },
+        "whatsappSenderDisplay": { "type": "string", "maxLength": 40 },
+        "paymentGatewayProvider": { "type": "string", "enum": ["stripe", "razorpay", "manual_only"] },
+        "onlinePaymentsEnabled": { "type": "boolean" },
+        "convenienceFeePercent": { "type": "number" },
+        "paymentLinkExpiryHours": { "type": "number" },
+        "upiVpa": { "type": "string", "maxLength": 120 },
+        "bankAccountSummary": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "paymentGatewayProvider", "onlinePaymentsEnabled", "updatedAt"]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "Registered member belonging exclusively to one business.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberCode": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "mobile": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 200 },
+        "address": { "type": "string", "maxLength": 400 },
+        "photoDataUrl": { "type": "string", "maxLength": 120000 },
+        "registrationDate": { "type": "string", "maxLength": 20 },
+        "planId": { "type": "string", "maxLength": 128 },
+        "planName": { "type": "string", "maxLength": 120 },
+        "membershipStartDate": { "type": "string", "maxLength": 20 },
+        "membershipExpiryDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["active", "expired", "suspended"] },
+        "paymentStatus": { "type": "string", "enum": ["paid", "partial", "pending", "overdue"] },
+        "planFee": { "type": "number" },
+        "amountPaid": { "type": "number" },
+        "pendingAmount": { "type": "number" },
+        "whatsappConsent": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 600 },
+        "categoryData": { "type": "object" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "memberCode", "fullName", "mobile", "registrationDate", "planId", "planName", "membershipStartDate", "membershipExpiryDate", "status", "paymentStatus", "planFee", "amountPaid", "pendingAmount", "whatsappConsent", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "MembershipPlan": {
+      "title": "MembershipPlan",
+      "description": "Custom membership tier for a business.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "billingCycle": { "type": "string", "enum": ["monthly", "quarterly", "half_yearly", "yearly", "custom"] },
+        "durationDays": { "type": "number" },
+        "price": { "type": "number" },
+        "description": { "type": "string", "maxLength": 400 },
+        "features": { "type": "array" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "name", "billingCycle", "durationDays", "price", "active", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Verified manual or online payment, partial settlement, or refund record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "receiptNumber": { "type": "string", "maxLength": 48 },
+        "memberId": { "type": "string", "maxLength": 128 },
+        "memberCode": { "type": "string", "maxLength": 32 },
+        "memberName": { "type": "string", "maxLength": 140 },
+        "memberMobile": { "type": "string", "maxLength": 24 },
+        "planId": { "type": "string", "maxLength": 128 },
+        "planName": { "type": "string", "maxLength": 120 },
+        "paymentType": { "type": "string", "enum": ["membership_fee", "renewal", "upgrade", "partial_settlement", "refund"] },
+        "channel": { "type": "string", "enum": ["manual", "online"] },
+        "method": { "type": "string", "enum": ["cash", "upi", "bank_transfer", "payment_link", "card", "netbanking"] },
+        "amount": { "type": "number" },
+        "discount": { "type": "number" },
+        "netAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "verified", "failed", "refunded"] },
+        "isPartial": { "type": "boolean" },
+        "dueAmountAfter": { "type": "number" },
+        "gatewayProvider": { "type": "string", "maxLength": 64 },
+        "gatewayOrderId": { "type": "string", "maxLength": 160 },
+        "gatewayPaymentId": { "type": "string", "maxLength": 160 },
+        "gatewaySignature": { "type": "string", "maxLength": 256 },
+        "paymentLinkUrl": { "type": "string", "maxLength": 500 },
+        "recordedByUid": { "type": "string", "maxLength": 128 },
+        "recordedByName": { "type": "string", "maxLength": 120 },
+        "paidDate": { "type": "string", "maxLength": 20 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "receiptNumber", "memberId", "memberName", "paymentType", "channel", "method", "amount", "discount", "netAmount", "status", "isPartial", "dueAmountAfter", "recordedByUid", "recordedByName", "paidDate", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Business operating expense record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["Rent", "Electricity", "Salary", "Maintenance", "Other"] },
+        "amount": { "type": "number" },
+        "expenseDate": { "type": "string", "maxLength": 20 },
+        "paymentMethod": { "type": "string", "enum": ["cash", "upi", "bank_transfer", "card"] },
+        "vendor": { "type": "string", "maxLength": 140 },
+        "referenceNumber": { "type": "string", "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "recordedByUid": { "type": "string", "maxLength": 128 },
+        "recordedByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "title", "category", "amount", "expenseDate", "paymentMethod", "recordedByUid", "recordedByName", "createdAt", "updatedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Staff profile, role, permissions, and salary details for a business.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "mobile": { "type": "string", "maxLength": 24 },
+        "role": { "type": "string", "enum": ["admin", "employee"] },
+        "designation": { "type": "string", "maxLength": 100 },
+        "monthlySalary": { "type": "number" },
+        "joinDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "permissions": { "type": "array" },
+        "lastSalaryPaidDate": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "fullName", "email", "mobile", "role", "designation", "monthlySalary", "joinDate", "status", "permissions", "createdAt", "updatedAt"]
+    },
+    "WhatsAppMessage": {
+      "title": "WhatsAppMessage",
+      "description": "WhatsApp message dispatch log and delivery status tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberId": { "type": "string", "maxLength": 128 },
+        "memberName": { "type": "string", "maxLength": 140 },
+        "mobile": { "type": "string", "maxLength": 24 },
+        "messageType": { "type": "string", "enum": ["fee_due", "expiry_reminder", "overdue_alert", "renewal_confirmation", "payment_confirmation", "custom"] },
+        "templateName": { "type": "string", "maxLength": 120 },
+        "body": { "type": "string", "maxLength": 1500 },
+        "deliveryStatus": { "type": "string", "enum": ["queued", "sent", "delivered", "read", "failed"] },
+        "providerMessageId": { "type": "string", "maxLength": 160 },
+        "providerMode": { "type": "string", "maxLength": 40 },
+        "errorMessage": { "type": "string", "maxLength": 400 },
+        "consentVerified": { "type": "boolean" },
+        "sentByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "memberId", "memberName", "mobile", "messageType", "body", "deliveryStatus", "consentVerified", "sentByUid", "createdAt", "updatedAt"]
+    },
+    "WhatsAppTemplate": {
+      "title": "WhatsAppTemplate",
+      "description": "Configurable WhatsApp message template per business.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "messageType": { "type": "string", "enum": ["fee_due", "expiry_reminder", "overdue_alert", "renewal_confirmation", "payment_confirmation", "custom"] },
+        "content": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "name", "messageType", "content", "active", "createdAt", "updatedAt"]
+    },
+    "BusinessNotification": {
+      "title": "BusinessNotification",
+      "description": "System and business operational alerts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["expiry", "fee_due", "payment_confirmation", "new_member", "business_alert", "whatsapp"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 500 },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical", "success"] },
+        "relatedEntityId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "type", "title", "message", "severity", "read", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Staff activity and security audit trail.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "action": { "type": "string", "maxLength": 120 },
+        "module": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "actorUid", "actorEmail", "actorName", "action", "module", "details", "createdAt"]
+    },
+    "StaffInvite": {
+      "title": "StaffInvite",
+      "description": "Pending staff access invitation claimable on verified Google sign-in.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 64 },
+        "staffId": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["admin", "employee"] },
+        "permissions": { "type": "array" },
+        "claimed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "businessName", "category", "staffId", "email", "role", "permissions", "claimed", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated platform user profiles."
+    },
+    "/users/{uid}/memberships/{businessId}": {
+      "schema": { "$ref": "#/entities/UserBusinessMembership" },
+      "description": "Businesses accessible to a staff user."
+    },
+    "/staffInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/StaffInvite" },
+      "description": "Pending staff invitations linked by verified email."
+    },
+    "/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/Business" },
+      "description": "Registered tenant businesses (Library, Gym, etc.)."
+    },
+    "/businesses/{businessId}/access/{uid}": {
+      "schema": { "$ref": "#/entities/BusinessAccess" },
+      "description": "Authoritative RBAC access grants for a business."
+    },
+    "/businesses/{businessId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BusinessSettings" },
+      "description": "Per-business operational, receipt, WhatsApp, and gateway settings."
+    },
+    "/businesses/{businessId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/Member" },
+      "description": "Isolated members belonging to a single business."
+    },
+    "/businesses/{businessId}/plans/{planId}": {
+      "schema": { "$ref": "#/entities/MembershipPlan" },
+      "description": "Isolated membership plans for a single business."
+    },
+    "/businesses/{businessId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Isolated payment transactions and receipts for a single business."
+    },
+    "/businesses/{businessId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Isolated operating expenses for a single business."
+    },
+    "/businesses/{businessId}/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Isolated staff records and salary info for a single business."
+    },
+    "/businesses/{businessId}/whatsappMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/WhatsAppMessage" },
+      "description": "Isolated WhatsApp message delivery logs for a single business."
+    },
+    "/businesses/{businessId}/whatsappTemplates/{templateId}": {
+      "schema": { "$ref": "#/entities/WhatsAppTemplate" },
+      "description": "Isolated WhatsApp templates for a single business."
+    },
+    "/businesses/{businessId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/BusinessNotification" },
+      "description": "Isolated notifications for a single business."
+    },
+    "/businesses/{businessId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Isolated audit log entries for a single business."
+    }
+  }
+}
